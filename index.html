@@ -36,6 +36,7 @@ button:hover{border-color:var(--dim)}
 .tabs button{padding:.45rem .85rem;font-size:.9rem}
 .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .panel[hidden]{display:none}
+[hidden]{display:none!important}
 </style>
 <nav class="tabs" role="tablist">
   <button role="tab" aria-selected="true"  data-p="skener">Skener</button>
@@ -122,58 +123,57 @@ textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace;font-size
 </section>
 
 <style>
-.ctl{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.ctl{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem}
 .ctl input[type=search],.ctl select{font:inherit;padding:.5rem .6rem;border:1px solid var(--line);
   border-radius:8px;background:var(--pan);color:var(--ink)}
 .ctl input[type=search]{flex:1;min-width:11rem}
-.chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}
-.chips button{padding:.3rem .7rem;font-size:.8rem;border-radius:99px}
+.chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}
+.chips button{padding:.35rem .8rem;font-size:.82rem;border-radius:99px}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.sum{font-size:.82rem;color:var(--dim);margin-bottom:.6rem}
-.lista{display:grid;gap:.4rem}
-.item{background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.item>.hdr{display:flex;gap:.6rem;align-items:center;padding:.6rem .7rem;cursor:pointer}
-.item>.hdr:hover{background:color-mix(in srgb,var(--acc) 5%,var(--pan))}
-.item .nm{flex:1;min-width:0;font-size:.88rem;line-height:1.3}
-.item .nm small{display:block;color:var(--dim);font-size:.72rem;font-family:ui-monospace,monospace}
-.item .pr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.item .pr b{font-size:.95rem}
-.item .pr span{display:block;font-size:.72rem;color:var(--dim)}
+.sum{font-size:.8rem;color:var(--dim);margin:0 0 .5rem}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--pan);color:var(--dim);font-size:.72rem;font-weight:600;
+   text-transform:uppercase;letter-spacing:.03em;text-align:right;white-space:nowrap}
+th:first-child{text-align:left}
+td.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.c b{font-weight:600}
+td.c i{display:block;font-style:normal;font-size:.7rem;color:var(--dim);margin-top:.1rem}
+td.c.min b{color:var(--acc)}
+td.c .akc{color:var(--warn)}
+.pn{line-height:1.25}
+.pn small{display:block;color:var(--dim);font-size:.68rem;font-family:ui-monospace,monospace}
+tr.ghr td{background:var(--bg);font-weight:600;font-size:.74rem;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--dim);padding:.4rem .5rem}
 .up{color:var(--bad)}.down{color:var(--acc)}.flat{color:var(--dim)}
-.det{border-top:1px solid var(--line);padding:.6rem .7rem;font-size:.82rem;background:var(--bg)}
-.det h4{margin:.2rem 0 .35rem;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
-.det table{width:100%;border-collapse:collapse}
-.det td{padding:.22rem 0;border:0}
-.det td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:5px;border-radius:3px;background:var(--acc);opacity:.45;min-width:3px}
-.gh{display:flex;align-items:baseline;gap:.5rem;margin:.9rem 0 .3rem;padding-bottom:.2rem;
-    border-bottom:1px solid var(--line)}
-.gh b{font-size:.82rem;letter-spacing:.02em}
-.gh span{font-size:.75rem;color:var(--dim)}
-.gh:first-child{margin-top:0}
-.nores{color:var(--dim);font-size:.86rem;padding:1rem 0}
+.leg{font-size:.76rem;color:var(--dim);margin:.6rem 0 0;line-height:1.5}
+.nores{color:var(--dim);font-size:.86rem;padding:1rem;text-align:center}
 </style>
 <section class="panel" id="p-cijene" hidden>
-  <div class="row" style="margin-top:0">
-    <button id="pickjson">Uvezi JSON sa cijenama</button>
-    <input type="file" id="json" accept=".json,application/json" hidden>
-    <span class="stat" id="jstat">Demo podaci.</span>
-  </div>
-
   <div class="ctl">
     <input type="search" id="q" placeholder="Traži proizvod ili barkod…" autocomplete="off">
-    <select id="shop"><option value="">Sve prodavnice</option></select>
     <select id="grp"><option value="">Sve grupe</option></select>
   </div>
 
   <div class="chips">
-    <button data-f="sve" aria-pressed="true">Sve</button>
-    <button data-f="istorija" aria-pressed="false">Ima istoriju</button>
-    <button data-f="vise" aria-pressed="false">U više marketa</button>
+    <button data-m="poredi" aria-pressed="true">Poređenje marketa</button>
+    <button data-m="kretanje" aria-pressed="false">Kretanje u marketu</button>
+  </div>
+
+  <div class="ctl" id="shopwrap" hidden>
+    <select id="shop"></select>
   </div>
 
   <p class="sum" id="sum"></p>
-  <div class="lista" id="lista"></div>
+  <div class="tscroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  <p class="leg" id="leg"></p>
+
+  <div class="row" style="margin-top:1rem">
+    <button id="pickjson">Uvezi JSON ručno</button>
+    <input type="file" id="json" accept=".json,application/json" hidden>
+    <span class="stat" id="jstat">Demo podaci.</span>
+  </div>
 </section>
 
 
@@ -460,178 +460,149 @@ tabs.forEach(function(b){
   };
 });
 
-/* ---------- cijene: pretraga, istorija, poredjenje ---------- */
+/* ---------- cijene ---------- */
 var DEMO = [
- {ean:"8600103843263", naziv:"SOK BRESKVA 1,5L VOCNA DOLINA", prodavnica:"Voli", datum:"2026-11-07", cijena:2.22, jedinica:"KOM", grupa:"Sokovi i voda"},
- {ean:"8600103843263", naziv:"SOK BRESKVA 1,5L VOCNA DOLINA", prodavnica:"Voli", datum:"2026-12-12", cijena:2.29, jedinica:"KOM", grupa:"Sokovi i voda"},
- {ean:"8606015710785", naziv:"SLAG KREM VANILA 58G", prodavnica:"Voli", datum:"2026-11-07", cijena:0.82, jedinica:"KOM", grupa:"Slatkiši i keks"},
- {ean:"8606015710785", naziv:"SLAG KREM VANILA 58G", prodavnica:"Hard diskont", datum:"2026-10-24", cijena:0.89, jedinica:"KOM", grupa:"Slatkiši i keks"}
+ {ean:"8600103843263",naziv:"SOK BRESKVA 1,5L VOCNA DOLINA",prodavnica:"Voli",datum:"2026-11-07",cijena:2.22,popust:23.14,puna:2.89,jedinica:"KOM",grupa:"Sokovi i voda"},
+ {ean:"8600103843263",naziv:"SOK BRESKVA 1,5L VOCNA DOLINA",prodavnica:"Voli",datum:"2026-12-12",cijena:2.29,popust:22.37,puna:2.95,jedinica:"KOM",grupa:"Sokovi i voda"},
+ {ean:"8606015710785",naziv:"SLAG KREM VANILA 58G",prodavnica:"Voli",datum:"2026-11-07",cijena:0.82,popust:3,puna:0.85,jedinica:"KOM",grupa:"Slatkiši i keks"},
+ {ean:"8606015710785",naziv:"SLAG KREM VANILA 58G",prodavnica:"Hard diskont",datum:"2026-10-24",cijena:0.89,popust:0,puna:0.89,jedinica:"KOM",grupa:"Slatkiši i keks"}
 ];
 
-var PODACI = [], INDEKS = [], filter = "sve", demoRez = true;
+var INDEKS = [], SHOPS = [], rezim = "poredi";
 
 function gradi(podaci){
-  var po = {}, shops = {};
+  var po = {}, sh = {}, gr = {};
   podaci.forEach(function(r){
-    shops[r.prodavnica] = 1;
-    var k = r.ean;
-    if(!po[k]) po[k] = {ean:k, naziv:r.naziv, jedinica:r.jedinica || "KOM", obs:[]};
-    if((r.naziv||"").length > po[k].naziv.length) po[k].naziv = r.naziv;
-    po[k].obs.push(r);
+    sh[r.prodavnica] = 1;
+    var p = po[r.ean] || (po[r.ean] = {ean:r.ean, naziv:r.naziv, jedinica:r.jedinica||"KOM",
+                                       grupa:r.grupa||"Nerazvrstano", obs:[]});
+    if((r.naziv||"").length > p.naziv.length) p.naziv = r.naziv;
+    p.obs.push(r);
   });
+  SHOPS = Object.keys(sh).sort();
 
   INDEKS = Object.keys(po).map(function(k){
     var p = po[k];
     p.obs.sort(function(a,b){ return a.datum < b.datum ? -1 : 1; });
     p.poProd = {};
     p.obs.forEach(function(o){ (p.poProd[o.prodavnica] = p.poProd[o.prodavnica] || []).push(o); });
-
     p.prodavnice = Object.keys(p.poProd);
-    p.trenutne = p.prodavnice.map(function(s){ var h = p.poProd[s]; return h[h.length-1]; })
-                             .sort(function(a,b){ return a.cijena - b.cijena; });
-    p.najniza = p.trenutne[0];
-
-    var prom = [];
-    p.prodavnice.forEach(function(s){
-      var h = p.poProd[s];
-      if(h.length > 1 && h[0].cijena > 0) prom.push((h[h.length-1].cijena - h[0].cijena) / h[0].cijena * 100);
-    });
-    p.promjena = prom.length ? prom.reduce(function(a,b){return a+b;},0) / prom.length : null;
-    p.imaIstoriju = prom.length > 0;
-    p.grupa = (p.obs[0].grupa || "Nerazvrstano");
+    p.zadnja = {};
+    p.prodavnice.forEach(function(s){ var h = p.poProd[s]; p.zadnja[s] = h[h.length-1]; });
     p.trazi = (p.naziv + " " + p.ean + " " + p.grupa).toLowerCase();
+    gr[p.grupa] = (gr[p.grupa]||0) + 1;
     return p;
-  }).sort(function(a,b){ return a.naziv.localeCompare(b.naziv); });
+  }).sort(function(a,b){
+    return a.grupa === b.grupa ? a.naziv.localeCompare(b.naziv) : a.grupa.localeCompare(b.grupa);
+  });
 
-  var grupe = {};
-  INDEKS.forEach(function(p){ grupe[p.grupa] = (grupe[p.grupa]||0) + 1; });
-  var gsel = document.getElementById("grp"), gbio = gsel.value;
-  gsel.innerHTML = '<option value="">Sve grupe</option>' +
-    Object.keys(grupe).sort().map(function(g){
-      return '<option value="'+g+'">'+g+' ('+grupe[g]+')</option>'; }).join("");
-  gsel.value = gbio;
+  var g = document.getElementById("grp"), gb = g.value;
+  g.innerHTML = '<option value="">Sve grupe</option>' + Object.keys(gr).sort().map(function(x){
+    return '<option value="'+x+'">'+x+' ('+gr[x]+')</option>'; }).join("");
+  g.value = gb;
 
-  var sel = document.getElementById("shop"), bio = sel.value;
-  sel.innerHTML = '<option value="">Sve prodavnice</option>' +
-    Object.keys(shops).sort().map(function(s){ return '<option>'+s+'</option>'; }).join("");
-  sel.value = bio;
-
-  document.querySelector('[data-f=istorija]').textContent =
-    "Ima istoriju (" + INDEKS.filter(function(p){return p.imaIstoriju;}).length + ")";
-  document.querySelector('[data-f=vise]').textContent =
-    "U više marketa (" + INDEKS.filter(function(p){return p.prodavnice.length>1;}).length + ")";
+  var sel = document.getElementById("shop"), sb = sel.value;
+  sel.innerHTML = SHOPS.map(function(x){ return '<option>'+x+'</option>'; }).join("");
+  sel.value = SHOPS.indexOf(sb) >= 0 ? sb : SHOPS[0];
 }
 
-function novac(x, jed){ return x.toFixed(2) + (jed === "KG" ? " €/kg" : " €"); }
+function eur(x, jed){ return x.toFixed(2) + (jed === "KG" ? "/kg" : ""); }
 
-function crtajListu(){
+function celija(o, jed, naj){
+  if(!o) return '<td class="c">–</td>';
+  var dod = o.popust > 0.5
+    ? '<i class="akc">−'+o.popust.toFixed(0)+'% · '+eur(o.puna, jed)+'</i>'
+    : '<i>'+o.datum.slice(5)+'</i>';
+  return '<td class="c'+(naj?' min':'')+'" title="'+o.datum+'"><b>'+eur(o.cijena, jed)+'</b>'+dod+'</td>';
+}
+
+function filtriraj(){
   var q = document.getElementById("q").value.trim().toLowerCase(),
-      shop = document.getElementById("shop").value,
-      lista = document.getElementById("lista");
-
-  var grp = document.getElementById("grp").value;
-  var vid = INDEKS.filter(function(p){
+      grp = document.getElementById("grp").value;
+  return INDEKS.filter(function(p){
     if(q && p.trazi.indexOf(q) < 0) return false;
     if(grp && p.grupa !== grp) return false;
-    if(shop && p.prodavnice.indexOf(shop) < 0) return false;
-    if(filter === "istorija" && !p.imaIstoriju) return false;
-    if(filter === "vise" && p.prodavnice.length < 2) return false;
     return true;
   });
-
-  document.getElementById("sum").textContent =
-    vid.length + " od " + INDEKS.length + " proizvoda" +
-    (grp ? " — " + grp : "") + (shop ? " — " + shop : "") +
-    (q ? ' — traženo: "' + q + '"' : "");
-
-  if(!vid.length){ lista.innerHTML = '<p class="nores">Ništa ne odgovara pretrazi.</p>'; return; }
-
-  function red(p){
-    var prikaz = shop ? p.trenutne.filter(function(x){return x.prodavnica===shop;})[0] : p.najniza;
-    var kl = p.promjena === null ? "flat" : (p.promjena > 0.05 ? "up" : (p.promjena < -0.05 ? "down" : "flat"));
-    var zn = p.promjena === null ? "" :
-      (Math.abs(p.promjena) < 0.05 ? "bez promjene" : (p.promjena>0?"+":"") + p.promjena.toFixed(1) + "%");
-    return '<div class="item" data-e="'+p.ean+'">' +
-      '<div class="hdr"><div class="nm">'+p.naziv+'<small>'+p.ean+'</small></div>' +
-      '<div class="pr"><b>'+novac(prikaz.cijena, p.jedinica)+'</b>' +
-      '<span class="'+kl+'">'+(zn || prikaz.prodavnica)+'</span></div></div></div>';
-  }
-
-  var html = "";
-  if(grp){
-    html = vid.slice(0, 400).map(red).join("");
-  }else{
-    var pog = {};
-    vid.forEach(function(p){ (pog[p.grupa] = pog[p.grupa] || []).push(p); });
-    html = Object.keys(pog).sort().map(function(g){
-      return '<div class="gh"><b>'+g+'</b><span>'+pog[g].length+'</span></div>' +
-             pog[g].map(red).join("");
-    }).join("");
-  }
-  lista.innerHTML = html;
 }
 
-function detalji(p){
-  var maxC = Math.max.apply(null, p.obs.map(function(o){ return o.cijena; }));
-  var h = '<div class="det">';
+function crtaj(){
+  var vid = filtriraj(), thead = document.querySelector("#tbl thead"),
+      tbody = document.querySelector("#tbl tbody"),
+      sum = document.getElementById("sum"), leg = document.getElementById("leg");
+  document.getElementById("shopwrap").hidden = (rezim !== "kretanje");
 
-  h += '<h4>Trenutne cijene po marketu</h4><table>';
-  p.trenutne.forEach(function(o, i){
-    h += '<tr><td>'+o.prodavnica+'</td><td class="n'+(i===0 && p.trenutne.length>1 ? ' cheap':'')+'">' +
-         novac(o.cijena, p.jedinica)+'</td><td class="n" style="color:var(--dim);font-size:.75rem">'+o.datum+'</td></tr>';
-  });
-  h += '</table>';
-  if(p.trenutne.length > 1){
-    var a = p.trenutne[0], z = p.trenutne[p.trenutne.length-1];
-    h += '<p style="margin:.4rem 0 0;color:var(--dim)">Razlika ' +
-         ((z.cijena-a.cijena)/a.cijena*100).toFixed(0) + '% — najjeftinije u ' + a.prodavnica + '.</p>';
-  }
-
-  p.prodavnice.forEach(function(s){
-    var hist = p.poProd[s];
-    if(hist.length < 2) return;
-    h += '<h4 style="margin-top:.8rem">Kretanje — '+s+'</h4><table>';
-    hist.forEach(function(o){
-      h += '<tr><td style="width:6.5rem;color:var(--dim)">'+o.datum+'</td>' +
-           '<td><div class="bar" style="width:'+Math.max(4,(o.cijena/maxC)*100)+'%"></div></td>' +
-           '<td class="n">'+novac(o.cijena, p.jedinica)+'</td></tr>';
+  if(rezim === "poredi"){
+    thead.innerHTML = '<tr><th>Proizvod</th>' +
+      SHOPS.map(function(s){ return '<th>'+s+'</th>'; }).join("") + '</tr>';
+    var kol = SHOPS.length + 1, red = "", zadnja = "";
+    vid.forEach(function(p){
+      if(p.grupa !== zadnja){ zadnja = p.grupa;
+        red += '<tr class="ghr"><td colspan="'+kol+'">'+p.grupa+'</td></tr>'; }
+      var c = SHOPS.map(function(s){ return p.zadnja[s] ? p.zadnja[s].cijena : null; });
+      var ima = c.filter(function(x){ return x != null; });
+      var mn = ima.length > 1 ? Math.min.apply(null, ima) : -1;
+      red += '<tr><td><div class="pn">'+p.naziv+'<small>'+p.ean+'</small></div></td>' +
+        SHOPS.map(function(s, i){ return celija(p.zadnja[s], p.jedinica, c[i] === mn); }).join("") + '</tr>';
     });
-    var a = hist[0], z = hist[hist.length-1], d = (z.cijena-a.cijena)/a.cijena*100;
-    h += '</table><p style="margin:.3rem 0 0" class="'+(d>0.05?"up":(d<-0.05?"down":"flat"))+'">' +
-         (Math.abs(d)<0.05 ? "Bez promjene" : (d>0?"+":"")+d.toFixed(1)+"% za "+hist.length+" mjerenja") + '</p>';
+    tbody.innerHTML = red || '<tr><td colspan="'+kol+'" class="nores">Ništa ne odgovara pretrazi.</td></tr>';
+    sum.textContent = vid.length + " od " + INDEKS.length + " proizvoda — zadnja zabilježena cijena u svakom marketu";
+    leg.innerHTML = "Zelena = najniže. <span class='akc' style='color:var(--warn)'>−23% · 2,95</span> znači da je cijena bila na popustu i kolika je puna cijena. Bez toga stoji datum mjerenja.";
+    return;
+  }
+
+  // --- kretanje u jednom marketu ---
+  var shop = document.getElementById("shop").value;
+  var dati = {};
+  vid.forEach(function(p){ (p.poProd[shop]||[]).forEach(function(o){ dati[o.datum] = 1; }); });
+  var datumi = Object.keys(dati).sort();
+
+  thead.innerHTML = '<tr><th>Proizvod</th>' + datumi.map(function(d){
+      return '<th>'+d.slice(8)+"."+d.slice(5,7)+".</th>"; }).join("") + '<th>Promjena</th></tr>';
+
+  var kol2 = datumi.length + 2, red2 = "", zad = "", br = 0;
+  vid.forEach(function(p){
+    var h = p.poProd[shop]; if(!h || !h.length) return;
+    br++;
+    if(p.grupa !== zad){ zad = p.grupa;
+      red2 += '<tr class="ghr"><td colspan="'+kol2+'">'+p.grupa+'</td></tr>'; }
+    var mapa = {}; h.forEach(function(o){ mapa[o.datum] = o; });
+    var prom = '<td class="c flat">–</td>';
+    if(h.length > 1){
+      var a = h[0], z = h[h.length-1];
+      var dp = (z.puna - a.puna) / a.puna * 100;
+      var dc = (z.cijena - a.cijena) / a.cijena * 100;
+      var kl = dp > 0.05 ? "up" : (dp < -0.05 ? "down" : "flat");
+      prom = '<td class="c"><b class="'+kl+'">' + (Math.abs(dp)<0.05 ? "0%" : (dp>0?"+":"")+dp.toFixed(1)+"%") +
+             '</b><i>plaćeno ' + (Math.abs(dc)<0.05 ? "0%" : (dc>0?"+":"")+dc.toFixed(1)+"%") + '</i></td>';
+    }
+    red2 += '<tr><td><div class="pn">'+p.naziv+'<small>'+p.ean+'</small></div></td>' +
+      datumi.map(function(d){ return celija(mapa[d], p.jedinica, false); }).join("") + prom + '</tr>';
   });
-
-  if(!p.imaIstoriju)
-    h += '<p style="margin:.6rem 0 0;color:var(--dim)">Samo jedno mjerenje — za kretanje cijene treba još računa iz istog marketa.</p>';
-  return h + '</div>';
+  tbody.innerHTML = red2 || '<tr><td colspan="'+kol2+'" class="nores">Nema proizvoda za ovaj market.</td></tr>';
+  sum.textContent = br + " proizvoda u " + shop + " — " + datumi.length + " mjerenja";
+  leg.innerHTML = "Promjena se računa na <b>punu cijenu</b>, da akcija ne bude zamijenjena za poskupljenje. Ispod stoji koliko se promijenilo ono što je stvarno plaćeno.";
 }
-
-document.getElementById("lista").addEventListener("click", function(ev){
-  var it = ev.target.closest(".item"); if(!it) return;
-  var post = it.querySelector(".det");
-  if(post){ post.remove(); return; }
-  var p = INDEKS.filter(function(x){ return x.ean === it.dataset.e; })[0];
-  if(p) it.insertAdjacentHTML("beforeend", detalji(p));
-});
-
-document.getElementById("q").addEventListener("input", crtajListu);
-document.getElementById("shop").addEventListener("change", crtajListu);
-document.getElementById("grp").addEventListener("change", crtajListu);
-document.querySelectorAll(".chips button").forEach(function(b){
-  b.onclick = function(){
-    filter = b.dataset.f;
-    document.querySelectorAll(".chips button").forEach(function(o){
-      o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-    crtajListu();
-  };
-});
 
 function ucitaj(podaci, demo){
-  PODACI = podaci; demoRez = demo;
-  gradi(podaci); crtajListu();
-  document.getElementById("jstat").textContent = demo ? "Demo podaci — uvezi svoj JSON." :
+  podaci.forEach(function(r){
+    if(r.popust == null) r.popust = 0;
+    if(r.puna == null) r.puna = r.cijena;
+  });
+  gradi(podaci); crtaj();
+  document.getElementById("jstat").textContent = demo ? "Demo podaci." :
     (podaci.length + " cijena, " + INDEKS.length + " proizvoda.");
 }
+
+document.getElementById("q").addEventListener("input", crtaj);
+document.getElementById("grp").addEventListener("change", crtaj);
+document.getElementById("shop").addEventListener("change", crtaj);
+document.querySelectorAll(".chips button").forEach(function(b){
+  b.onclick = function(){ rezim = b.dataset.m;
+    document.querySelectorAll(".chips button").forEach(function(o){
+      o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    crtaj(); };
+});
 
 var elJson = document.getElementById("json");
 document.getElementById("pickjson").onclick = function(){ elJson.click(); };
@@ -643,11 +614,20 @@ elJson.onchange = function(){
       var d = JSON.parse(fr.result);
       if(!Array.isArray(d) || !d.length) throw new Error("prazno ili pogrešan format");
       ucitaj(d, false);
-    }catch(err){ document.getElementById("jstat").textContent = "Greška: " + err.message; }
+    }catch(e){ document.getElementById("jstat").textContent = "Greška: " + e.message; }
   };
-  fr.readAsText(f, "utf-8");
-  elJson.value = "";
+  fr.readAsText(f, "utf-8"); elJson.value = "";
 };
+
+/* ako je cijene.json pored stranice, ucitaj ga sam - tada radi na svakom uredjaju */
+function probajSam(){
+  if(location.protocol !== "http:" && location.protocol !== "https:") return;
+  try{
+    fetch("cijene.json", {cache:"no-cache"}).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if(d && d.length) ucitaj(d, false); })
+      .catch(function(){});
+  }catch(e){}
+}
 
 /* ---------- start ---------- */
 if(!detector && window.__noJsqr){
@@ -657,6 +637,7 @@ if(!detector && window.__noJsqr){
 }
 osvjezi();
 ucitaj(DEMO, true);
+probajSam();
 })();
 </script>
 </body>
