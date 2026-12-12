@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cijene — skener računa</title>
-<meta name="claude:search" content="Alat za prikupljanje cijena iz fiskalnih računa Crne Gore. Čita QR kod iz fotografije računa ili uživo kamerom i pamti link Poreske uprave za kasniju obradu. Drugi dio prikazuje tabelu cijena po proizvodu i marketu, uvezenu iz JSON fajla, sa istorijom cijena i najnižom cijenom. Jednostavan radni alat, nije komercijalna stranica.">
+<meta name="claude:search" content="Alat za prikupljanje cijena iz fiskalnih računa Crne Gore. Čita QR kod iz fotografije računa ili uživo kamerom i pamti link Poreske uprave za kasniju obradu. Drugi dio ima pretragu i grupe proizvoda (mliječno, grickalice, sokovi…), kretanje cijene u jednom marketu i poređenje cijena između marketa. Jednostavan radni alat, nije komercijalna stranica.">
 <style>
 :root{--bg:#f7f6f3;--pan:#fff;--ink:#1c1b19;--dim:#6b675f;--line:#e2ded6;--acc:#2f6f4f;--warn:#9a4a20;--bad:#9c2b2b}
 @media(prefers-color-scheme:dark){:root{--bg:#171614;--pan:#201f1c;--ink:#ece9e3;--dim:#9b958a;--line:#332f2a;--acc:#6fae8b;--warn:#d08a5a;--bad:#d97070}}
@@ -40,10 +40,15 @@ button:hover{border-color:var(--dim)}
 <nav class="tabs" role="tablist">
   <button role="tab" aria-selected="true"  data-p="skener">Skener</button>
   <button role="tab" aria-selected="false" data-p="cijene">Cijene</button>
-  <button role="tab" aria-selected="false" data-p="uputstvo">Uputstvo</button>
 </nav>
 
 <style>
+.kako{background:var(--pan);border:1px solid var(--line);border-radius:10px;
+   padding:.75rem .85rem;margin-bottom:.9rem;font-size:.86rem}
+.kako b{font-size:.88rem}
+.kako ol{margin:.45rem 0 .4rem;padding-left:1.15rem}
+.kako li{margin:.2rem 0}
+.kako p{margin:.4rem 0 0;color:var(--dim);font-size:.79rem}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:1.6rem 1rem;text-align:center;background:var(--pan)}
 .drop.hot{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--pan))}
 .drop p{margin:.5rem 0 0;color:var(--dim);font-size:.85rem}
@@ -71,6 +76,16 @@ button:hover{border-color:var(--dim)}
 textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace;font-size:.8rem;padding:.5rem;border:1px solid var(--line);border-radius:8px;background:var(--pan);color:var(--ink)}
 </style>
 <section class="panel" id="p-skener">
+  <div class="kako">
+    <b>Kako poslati cijene sa računa</b>
+    <ol>
+      <li>Slikaj <b>dno računa izbliza</b>, tako da QR kod ispuni dobar dio kadra. Ne treba cijeli račun.</li>
+      <li>Ubaci slike dugmetom ispod, ili uperi kamerom u QR kod.</li>
+      <li>Kad skupiš sve, klikni <b>Kopiraj sve linkove</b> i pošalji ih.</li>
+    </ol>
+    <p>Šalje se samo link sa računa — cijene artikala. Ništa drugo se ne čuva.</p>
+  </div>
+
   <div class="drop" id="drop">
     <button id="pick">Izaberi fotografije</button>
     <input type="file" id="file" accept="image/*" multiple hidden>
@@ -107,68 +122,60 @@ textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace;font-size
 </section>
 
 <style>
-table{border-collapse:collapse;width:100%;font-size:.86rem}
-th,td{text-align:left;padding:.42rem .5rem;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cheap{color:var(--acc);font-weight:600}
-.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:.1rem .5rem;font-size:.75rem;color:var(--dim)}
-.spark{display:block}
+.ctl{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.ctl input[type=search],.ctl select{font:inherit;padding:.5rem .6rem;border:1px solid var(--line);
+  border-radius:8px;background:var(--pan);color:var(--ink)}
+.ctl input[type=search]{flex:1;min-width:11rem}
+.chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}
+.chips button{padding:.3rem .7rem;font-size:.8rem;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sum{font-size:.82rem;color:var(--dim);margin-bottom:.6rem}
+.lista{display:grid;gap:.4rem}
+.item{background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.item>.hdr{display:flex;gap:.6rem;align-items:center;padding:.6rem .7rem;cursor:pointer}
+.item>.hdr:hover{background:color-mix(in srgb,var(--acc) 5%,var(--pan))}
+.item .nm{flex:1;min-width:0;font-size:.88rem;line-height:1.3}
+.item .nm small{display:block;color:var(--dim);font-size:.72rem;font-family:ui-monospace,monospace}
+.item .pr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .pr b{font-size:.95rem}
+.item .pr span{display:block;font-size:.72rem;color:var(--dim)}
+.up{color:var(--bad)}.down{color:var(--acc)}.flat{color:var(--dim)}
+.det{border-top:1px solid var(--line);padding:.6rem .7rem;font-size:.82rem;background:var(--bg)}
+.det h4{margin:.2rem 0 .35rem;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.det table{width:100%;border-collapse:collapse}
+.det td{padding:.22rem 0;border:0}
+.det td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:5px;border-radius:3px;background:var(--acc);opacity:.45;min-width:3px}
+.gh{display:flex;align-items:baseline;gap:.5rem;margin:.9rem 0 .3rem;padding-bottom:.2rem;
+    border-bottom:1px solid var(--line)}
+.gh b{font-size:.82rem;letter-spacing:.02em}
+.gh span{font-size:.75rem;color:var(--dim)}
+.gh:first-child{margin-top:0}
+.nores{color:var(--dim);font-size:.86rem;padding:1rem 0}
 </style>
 <section class="panel" id="p-cijene" hidden>
-  <div class="row">
+  <div class="row" style="margin-top:0">
     <button id="pickjson">Uvezi JSON sa cijenama</button>
     <input type="file" id="json" accept=".json,application/json" hidden>
-    <span class="stat" id="jstat">Prikazani su demo podaci.</span>
+    <span class="stat" id="jstat">Demo podaci.</span>
   </div>
-  <div class="tscroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
-  <p class="stat" id="jnote" style="margin-top:.8rem"></p>
+
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Traži proizvod ili barkod…" autocomplete="off">
+    <select id="shop"><option value="">Sve prodavnice</option></select>
+    <select id="grp"><option value="">Sve grupe</option></select>
+  </div>
+
+  <div class="chips">
+    <button data-f="sve" aria-pressed="true">Sve</button>
+    <button data-f="istorija" aria-pressed="false">Ima istoriju</button>
+    <button data-f="vise" aria-pressed="false">U više marketa</button>
+  </div>
+
+  <p class="sum" id="sum"></p>
+  <div class="lista" id="lista"></div>
 </section>
 
-<style>
-.doc{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:1rem;font-size:.9rem}
-.doc h3{font-size:.95rem;margin:1.1rem 0 .35rem}
-.doc h3:first-child{margin-top:0}
-.doc p,.doc ul{margin:.35rem 0}
-.doc ul{padding-left:1.1rem}
-.doc pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem;overflow-x:auto;font-size:.78rem;margin:.4rem 0}
-.doc code{font-family:ui-monospace,monospace;font-size:.85em}
-.big{font-size:.95rem;font-weight:600;color:var(--acc)}
-</style>
-<section class="panel" id="p-uputstvo" hidden>
-  <div class="doc">
-    <h3>Šta reći ljudima koji šalju račune</h3>
-    <p class="big">Slikaj samo dno računa, izbliza, da QR kod zauzme dobar dio kadra. Ne treba cijeli račun.</p>
-    <p>QR na crnogorskom računu ima 53&times;53 modula i gust je. Na slici cijelog računa iz daljine QR ispadne oko 100 px i tada se ne čita. Treba mu najmanje oko 200 px, a sigurno 300 px i više.</p>
-
-    <h3>Kako se koristi</h3>
-    <ul>
-      <li>Ubaci slike u <b>Skener</b>. Alat pročita QR i sačuva link.</li>
-      <li>Linkovi se pamte u ovom pregledaču, pa se ne gube ako zatvoriš stranicu.</li>
-      <li>Klikni <b>Kopiraj sve linkove</b> i nalijepi ih u fajl <code>linkovi.txt</code>.</li>
-      <li>Pokreni <code>skupi_racune.py</code> da pokupi stavke sa portala.</li>
-    </ul>
-
-    <h3>Izvoz cijena iz baze za karticu Cijene</h3>
-    <pre>python -c "
-import sqlite3, json
-b = sqlite3.connect('racuni/cijene.db')
-b.row_factory = sqlite3.Row
-r = b.execute('''
-  SELECT s.ean, s.naziv, r.prodavnica, date(r.datum) datum, s.cijena_kom cijena
-  FROM stavka s JOIN racun r ON r.fic = s.fic
-  WHERE s.na_vagu = 0 AND s.ean != ''
-''').fetchall()
-json.dump([dict(x) for x in r], open('cijene.json','w'), ensure_ascii=False)
-print(len(r), 'stavki')
-"</pre>
-
-    <h3>Zašto nema skeniranja kamerom</h3>
-    <p>Pristup kameri je ovdje blokiran, a lokalni <code>.html</code> fajl sa diska takođe ne dobija kameru jer se traži HTTPS. Da bi živo skeniranje radilo, stranica mora biti hostovana, npr. preko GitHub Pages.</p>
-    <p>Čitanje QR-a iz ubačene fotografije radi svuda i za tvoj tok posla je dovoljno.</p>
-  </div>
-</section>
 
 </div>
 
@@ -453,64 +460,177 @@ tabs.forEach(function(b){
   };
 });
 
-/* ---------- tabela cijena ---------- */
+/* ---------- cijene: pretraga, istorija, poredjenje ---------- */
 var DEMO = [
- {ean:"8600939366158", naziv:"LEDENA BANANICA 30GR", prodavnica:"Hard diskont", datum:"2026-12-08", cijena:0.35},
- {ean:"8600103843294", naziv:"SOK VOCNA DOLINA 1,5L", prodavnica:"Hard diskont", datum:"2026-12-08", cijena:2.59},
- {ean:"8600103843294", naziv:"SOK VOCNA DOLINA 1,5L", prodavnica:"Voli",         datum:"2026-12-05", cijena:2.39},
- {ean:"8600103843294", naziv:"SOK VOCNA DOLINA 1,5L", prodavnica:"Voli",         datum:"2026-11-14", cijena:2.29},
- {ean:"3850104268618", naziv:"LINO BABY FLIPS 25G",   prodavnica:"Hard diskont", datum:"2026-12-08", cijena:0.85},
- {ean:"3850104268618", naziv:"LINO BABY FLIPS 25G",   prodavnica:"Idea",         datum:"2026-12-02", cijena:0.92},
- {ean:"8606108282823", naziv:"FLIPS JUMBO 80GR",      prodavnica:"Hard diskont", datum:"2026-12-08", cijena:0.69},
- {ean:"8606108282823", naziv:"FLIPS JUMBO 80GR",      prodavnica:"Voli",         datum:"2026-12-05", cijena:0.75}
+ {ean:"8600103843263", naziv:"SOK BRESKVA 1,5L VOCNA DOLINA", prodavnica:"Voli", datum:"2026-11-07", cijena:2.22, jedinica:"KOM", grupa:"Sokovi i voda"},
+ {ean:"8600103843263", naziv:"SOK BRESKVA 1,5L VOCNA DOLINA", prodavnica:"Voli", datum:"2026-12-12", cijena:2.29, jedinica:"KOM", grupa:"Sokovi i voda"},
+ {ean:"8606015710785", naziv:"SLAG KREM VANILA 58G", prodavnica:"Voli", datum:"2026-11-07", cijena:0.82, jedinica:"KOM", grupa:"Slatkiši i keks"},
+ {ean:"8606015710785", naziv:"SLAG KREM VANILA 58G", prodavnica:"Hard diskont", datum:"2026-10-24", cijena:0.89, jedinica:"KOM", grupa:"Slatkiši i keks"}
 ];
-var jstat = document.getElementById("jstat"), jnote = document.getElementById("jnote");
 
-function nacrtaj(podaci, demo){
-  var shops = [], po = {};
+var PODACI = [], INDEKS = [], filter = "sve", demoRez = true;
+
+function gradi(podaci){
+  var po = {}, shops = {};
   podaci.forEach(function(r){
-    if(shops.indexOf(r.prodavnica) < 0) shops.push(r.prodavnica);
-    (po[r.ean] = po[r.ean] || {naziv:r.naziv, red:{}, svi:[]});
-    po[r.ean].svi.push(r);
-    var p = po[r.ean].red[r.prodavnica];
-    if(!p || r.datum > p.datum) po[r.ean].red[r.prodavnica] = r;
+    shops[r.prodavnica] = 1;
+    var k = r.ean;
+    if(!po[k]) po[k] = {ean:k, naziv:r.naziv, jedinica:r.jedinica || "KOM", obs:[]};
+    if((r.naziv||"").length > po[k].naziv.length) po[k].naziv = r.naziv;
+    po[k].obs.push(r);
   });
-  shops.sort();
 
-  var th = "<tr><th>Proizvod</th>" + shops.map(function(s){ return "<th class='num'>"+s+"</th>"; }).join("") + "<th class='num'>Promjena</th></tr>";
-  document.querySelector("#tbl thead").innerHTML = th;
+  INDEKS = Object.keys(po).map(function(k){
+    var p = po[k];
+    p.obs.sort(function(a,b){ return a.datum < b.datum ? -1 : 1; });
+    p.poProd = {};
+    p.obs.forEach(function(o){ (p.poProd[o.prodavnica] = p.poProd[o.prodavnica] || []).push(o); });
 
-  var kodovi = Object.keys(po).sort(function(a,b){ return po[a].naziv.localeCompare(po[b].naziv); });
-  var tb = kodovi.map(function(e){
-    var p = po[e];
-    var cijene = shops.map(function(s){ return p.red[s] ? p.red[s].cijena : null; });
-    var min = Math.min.apply(null, cijene.filter(function(c){ return c != null; }));
-    /* promjena se racuna SAMO unutar istog marketa - uporedjivanje
-       cijena izmedju dva marketa nije kretanje cijene kroz vrijeme */
-    var promjene = [];
-    shops.forEach(function(s){
-      var h = p.svi.filter(function(r){ return r.prodavnica === s; })
-                   .sort(function(a,b){ return a.datum < b.datum ? -1 : 1; });
-      if(h.length > 1 && h[0].cijena > 0){
-        promjene.push(((h[h.length-1].cijena - h[0].cijena) / h[0].cijena) * 100);
-      }
+    p.prodavnice = Object.keys(p.poProd);
+    p.trenutne = p.prodavnice.map(function(s){ var h = p.poProd[s]; return h[h.length-1]; })
+                             .sort(function(a,b){ return a.cijena - b.cijena; });
+    p.najniza = p.trenutne[0];
+
+    var prom = [];
+    p.prodavnice.forEach(function(s){
+      var h = p.poProd[s];
+      if(h.length > 1 && h[0].cijena > 0) prom.push((h[h.length-1].cijena - h[0].cijena) / h[0].cijena * 100);
     });
-    var prom = "<span class='pill' title='nema dvije cijene u istom marketu'>n/d</span>";
-    if(promjene.length){
-      var pct = promjene.reduce(function(a,b){ return a+b; }, 0) / promjene.length;
-      prom = "<span class='pill' title='prosjek promjene po marketu'>" +
-             (pct > 0 ? "+" : "") + pct.toFixed(1) + "%</span>";
-    }
-    return "<tr><td>" + p.naziv + "<br><span class='mono' style='color:var(--dim)'>" + e + "</span></td>" +
-      cijene.map(function(c){
-        return "<td class='num" + (c != null && c === min && cijene.filter(function(x){return x!=null;}).length>1 ? " cheap" : "") + "'>" +
-               (c == null ? "–" : c.toFixed(2)) + "</td>";
-      }).join("") + "<td class='num'>" + prom + "</td></tr>";
-  }).join("");
-  document.querySelector("#tbl tbody").innerHTML = tb || "<tr><td>Nema podataka.</td></tr>";
+    p.promjena = prom.length ? prom.reduce(function(a,b){return a+b;},0) / prom.length : null;
+    p.imaIstoriju = prom.length > 0;
+    p.grupa = (p.obs[0].grupa || "Nerazvrstano");
+    p.trazi = (p.naziv + " " + p.ean + " " + p.grupa).toLowerCase();
+    return p;
+  }).sort(function(a,b){ return a.naziv.localeCompare(b.naziv); });
 
-  jstat.textContent = demo ? "Prikazani su demo podaci." : ("Uvezeno: " + podaci.length + " stavki, " + kodovi.length + " proizvoda.");
-  jnote.textContent = "Zelenom je označena najniža zabilježena cijena. Promjena se računa samo unutar istog marketa (prva prema poslednjoj cijeni); n/d znači da taj proizvod još nema dva mjerenja u istom marketu. Za pravi indeks inflacije treba više mjeseci podataka.";
+  var grupe = {};
+  INDEKS.forEach(function(p){ grupe[p.grupa] = (grupe[p.grupa]||0) + 1; });
+  var gsel = document.getElementById("grp"), gbio = gsel.value;
+  gsel.innerHTML = '<option value="">Sve grupe</option>' +
+    Object.keys(grupe).sort().map(function(g){
+      return '<option value="'+g+'">'+g+' ('+grupe[g]+')</option>'; }).join("");
+  gsel.value = gbio;
+
+  var sel = document.getElementById("shop"), bio = sel.value;
+  sel.innerHTML = '<option value="">Sve prodavnice</option>' +
+    Object.keys(shops).sort().map(function(s){ return '<option>'+s+'</option>'; }).join("");
+  sel.value = bio;
+
+  document.querySelector('[data-f=istorija]').textContent =
+    "Ima istoriju (" + INDEKS.filter(function(p){return p.imaIstoriju;}).length + ")";
+  document.querySelector('[data-f=vise]').textContent =
+    "U više marketa (" + INDEKS.filter(function(p){return p.prodavnice.length>1;}).length + ")";
+}
+
+function novac(x, jed){ return x.toFixed(2) + (jed === "KG" ? " €/kg" : " €"); }
+
+function crtajListu(){
+  var q = document.getElementById("q").value.trim().toLowerCase(),
+      shop = document.getElementById("shop").value,
+      lista = document.getElementById("lista");
+
+  var grp = document.getElementById("grp").value;
+  var vid = INDEKS.filter(function(p){
+    if(q && p.trazi.indexOf(q) < 0) return false;
+    if(grp && p.grupa !== grp) return false;
+    if(shop && p.prodavnice.indexOf(shop) < 0) return false;
+    if(filter === "istorija" && !p.imaIstoriju) return false;
+    if(filter === "vise" && p.prodavnice.length < 2) return false;
+    return true;
+  });
+
+  document.getElementById("sum").textContent =
+    vid.length + " od " + INDEKS.length + " proizvoda" +
+    (grp ? " — " + grp : "") + (shop ? " — " + shop : "") +
+    (q ? ' — traženo: "' + q + '"' : "");
+
+  if(!vid.length){ lista.innerHTML = '<p class="nores">Ništa ne odgovara pretrazi.</p>'; return; }
+
+  function red(p){
+    var prikaz = shop ? p.trenutne.filter(function(x){return x.prodavnica===shop;})[0] : p.najniza;
+    var kl = p.promjena === null ? "flat" : (p.promjena > 0.05 ? "up" : (p.promjena < -0.05 ? "down" : "flat"));
+    var zn = p.promjena === null ? "" :
+      (Math.abs(p.promjena) < 0.05 ? "bez promjene" : (p.promjena>0?"+":"") + p.promjena.toFixed(1) + "%");
+    return '<div class="item" data-e="'+p.ean+'">' +
+      '<div class="hdr"><div class="nm">'+p.naziv+'<small>'+p.ean+'</small></div>' +
+      '<div class="pr"><b>'+novac(prikaz.cijena, p.jedinica)+'</b>' +
+      '<span class="'+kl+'">'+(zn || prikaz.prodavnica)+'</span></div></div></div>';
+  }
+
+  var html = "";
+  if(grp){
+    html = vid.slice(0, 400).map(red).join("");
+  }else{
+    var pog = {};
+    vid.forEach(function(p){ (pog[p.grupa] = pog[p.grupa] || []).push(p); });
+    html = Object.keys(pog).sort().map(function(g){
+      return '<div class="gh"><b>'+g+'</b><span>'+pog[g].length+'</span></div>' +
+             pog[g].map(red).join("");
+    }).join("");
+  }
+  lista.innerHTML = html;
+}
+
+function detalji(p){
+  var maxC = Math.max.apply(null, p.obs.map(function(o){ return o.cijena; }));
+  var h = '<div class="det">';
+
+  h += '<h4>Trenutne cijene po marketu</h4><table>';
+  p.trenutne.forEach(function(o, i){
+    h += '<tr><td>'+o.prodavnica+'</td><td class="n'+(i===0 && p.trenutne.length>1 ? ' cheap':'')+'">' +
+         novac(o.cijena, p.jedinica)+'</td><td class="n" style="color:var(--dim);font-size:.75rem">'+o.datum+'</td></tr>';
+  });
+  h += '</table>';
+  if(p.trenutne.length > 1){
+    var a = p.trenutne[0], z = p.trenutne[p.trenutne.length-1];
+    h += '<p style="margin:.4rem 0 0;color:var(--dim)">Razlika ' +
+         ((z.cijena-a.cijena)/a.cijena*100).toFixed(0) + '% — najjeftinije u ' + a.prodavnica + '.</p>';
+  }
+
+  p.prodavnice.forEach(function(s){
+    var hist = p.poProd[s];
+    if(hist.length < 2) return;
+    h += '<h4 style="margin-top:.8rem">Kretanje — '+s+'</h4><table>';
+    hist.forEach(function(o){
+      h += '<tr><td style="width:6.5rem;color:var(--dim)">'+o.datum+'</td>' +
+           '<td><div class="bar" style="width:'+Math.max(4,(o.cijena/maxC)*100)+'%"></div></td>' +
+           '<td class="n">'+novac(o.cijena, p.jedinica)+'</td></tr>';
+    });
+    var a = hist[0], z = hist[hist.length-1], d = (z.cijena-a.cijena)/a.cijena*100;
+    h += '</table><p style="margin:.3rem 0 0" class="'+(d>0.05?"up":(d<-0.05?"down":"flat"))+'">' +
+         (Math.abs(d)<0.05 ? "Bez promjene" : (d>0?"+":"")+d.toFixed(1)+"% za "+hist.length+" mjerenja") + '</p>';
+  });
+
+  if(!p.imaIstoriju)
+    h += '<p style="margin:.6rem 0 0;color:var(--dim)">Samo jedno mjerenje — za kretanje cijene treba još računa iz istog marketa.</p>';
+  return h + '</div>';
+}
+
+document.getElementById("lista").addEventListener("click", function(ev){
+  var it = ev.target.closest(".item"); if(!it) return;
+  var post = it.querySelector(".det");
+  if(post){ post.remove(); return; }
+  var p = INDEKS.filter(function(x){ return x.ean === it.dataset.e; })[0];
+  if(p) it.insertAdjacentHTML("beforeend", detalji(p));
+});
+
+document.getElementById("q").addEventListener("input", crtajListu);
+document.getElementById("shop").addEventListener("change", crtajListu);
+document.getElementById("grp").addEventListener("change", crtajListu);
+document.querySelectorAll(".chips button").forEach(function(b){
+  b.onclick = function(){
+    filter = b.dataset.f;
+    document.querySelectorAll(".chips button").forEach(function(o){
+      o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    crtajListu();
+  };
+});
+
+function ucitaj(podaci, demo){
+  PODACI = podaci; demoRez = demo;
+  gradi(podaci); crtajListu();
+  document.getElementById("jstat").textContent = demo ? "Demo podaci — uvezi svoj JSON." :
+    (podaci.length + " cijena, " + INDEKS.length + " proizvoda.");
 }
 
 var elJson = document.getElementById("json");
@@ -521,9 +641,9 @@ elJson.onchange = function(){
   fr.onload = function(){
     try{
       var d = JSON.parse(fr.result);
-      if(!Array.isArray(d) || !d.length) throw new Error("prazno");
-      nacrtaj(d, false);
-    }catch(err){ jstat.textContent = "Fajl se ne može pročitati: " + err.message; }
+      if(!Array.isArray(d) || !d.length) throw new Error("prazno ili pogrešan format");
+      ucitaj(d, false);
+    }catch(err){ document.getElementById("jstat").textContent = "Greška: " + err.message; }
   };
   fr.readAsText(f, "utf-8");
   elJson.value = "";
@@ -536,7 +656,7 @@ if(!detector && window.__noJsqr){
   document.getElementById("p-skener").appendChild(w);
 }
 osvjezi();
-nacrtaj(DEMO, true);
+ucitaj(DEMO, true);
 })();
 </script>
 </body>
