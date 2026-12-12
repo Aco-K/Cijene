@@ -131,18 +131,18 @@ textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace;font-size
 .chips button{padding:.35rem .8rem;font-size:.82rem;border-radius:99px}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .sum{font-size:.8rem;color:var(--dim);margin:0 0 .5rem}
-.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
-table{border-collapse:collapse;width:100%;font-size:.84rem}
+.tscroll{overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.84rem}
 th,td{padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{position:sticky;top:0;background:var(--pan);color:var(--dim);font-size:.72rem;font-weight:600;
    text-transform:uppercase;letter-spacing:.03em;text-align:right;white-space:nowrap}
 th:first-child{text-align:left}
 td.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.c b{font-weight:600}
-td.c i{display:block;font-style:normal;font-size:.7rem;color:var(--dim);margin-top:.1rem}
+td.c i{display:block;font-style:normal;font-size:.69rem;color:var(--dim);margin-top:.15rem;line-height:1.35}
 td.c.min b{color:var(--acc)}
 td.c .akc{color:var(--warn)}
-.pn{line-height:1.25}
+.pn{line-height:1.25;min-width:8.5rem;max-width:12rem}
 .pn small{display:block;color:var(--dim);font-size:.68rem;font-family:ui-monospace,monospace}
 tr.ghr td{background:var(--bg);font-weight:600;font-size:.74rem;text-transform:uppercase;
   letter-spacing:.04em;color:var(--dim);padding:.4rem .5rem}
@@ -508,12 +508,15 @@ function gradi(podaci){
 
 function eur(x, jed){ return x.toFixed(2) + (jed === "KG" ? "/kg" : ""); }
 
+function dmy(d){ return d.slice(8)+"."+d.slice(5,7)+"."; }
+
 function celija(o, jed, naj){
   if(!o) return '<td class="c">–</td>';
   var dod = o.popust > 0.5
-    ? '<i class="akc">−'+o.popust.toFixed(0)+'% · '+eur(o.puna, jed)+'</i>'
-    : '<i>'+o.datum.slice(5)+'</i>';
-  return '<td class="c'+(naj?' min':'')+'" title="'+o.datum+'"><b>'+eur(o.cijena, jed)+'</b>'+dod+'</td>';
+    ? '<i class="akc">akcija −'+o.popust.toFixed(0)+'%<br>puna '+eur(o.puna, jed)+'</i>'
+    : '<i>puna cijena<br>'+dmy(o.datum)+'</i>';
+  return '<td class="c'+(naj?' min':'')+'" title="Plaćeno '+eur(o.cijena,jed)+' dana '+dmy(o.datum)+'">' +
+         '<b>'+eur(o.cijena, jed)+'</b>'+dod+'</td>';
 }
 
 function filtriraj(){
@@ -547,7 +550,7 @@ function crtaj(){
     });
     tbody.innerHTML = red || '<tr><td colspan="'+kol+'" class="nores">Ništa ne odgovara pretrazi.</td></tr>';
     sum.textContent = vid.length + " od " + INDEKS.length + " proizvoda — zadnja zabilježena cijena u svakom marketu";
-    leg.innerHTML = "Zelena = najniže. <span class='akc' style='color:var(--warn)'>−23% · 2,95</span> znači da je cijena bila na popustu i kolika je puna cijena. Bez toga stoji datum mjerenja.";
+    leg.innerHTML = "Krupan broj je <b>cijena koja je plaćena</b>. Ispod njega: ako je bila akcija — koliki je popust i kolika je puna cijena; ako nije — da je to puna cijena, i datum računa. Zelenom je najjeftiniji market.";
     return;
   }
 
@@ -558,7 +561,7 @@ function crtaj(){
   var datumi = Object.keys(dati).sort();
 
   thead.innerHTML = '<tr><th>Proizvod</th>' + datumi.map(function(d){
-      return '<th>'+d.slice(8)+"."+d.slice(5,7)+".</th>"; }).join("") + '<th>Promjena</th></tr>';
+      return '<th>'+dmy(d)+'</th>'; }).join("") + '<th>Promjena cijene</th></tr>';
 
   var kol2 = datumi.length + 2, red2 = "", zad = "", br = 0;
   vid.forEach(function(p){
@@ -573,15 +576,16 @@ function crtaj(){
       var dp = (z.puna - a.puna) / a.puna * 100;
       var dc = (z.cijena - a.cijena) / a.cijena * 100;
       var kl = dp > 0.05 ? "up" : (dp < -0.05 ? "down" : "flat");
-      prom = '<td class="c"><b class="'+kl+'">' + (Math.abs(dp)<0.05 ? "0%" : (dp>0?"+":"")+dp.toFixed(1)+"%") +
-             '</b><i>plaćeno ' + (Math.abs(dc)<0.05 ? "0%" : (dc>0?"+":"")+dc.toFixed(1)+"%") + '</i></td>';
+      var fp = Math.abs(dp)<0.05 ? "0%" : (dp>0?"+":"")+dp.toFixed(1)+"%";
+      var fc = Math.abs(dc)<0.05 ? "0%" : (dc>0?"+":"")+dc.toFixed(1)+"%";
+      prom = '<td class="c"><b class="'+kl+'">puna '+fp+'</b><i>plaćeno '+fc+'</i></td>';
     }
     red2 += '<tr><td><div class="pn">'+p.naziv+'<small>'+p.ean+'</small></div></td>' +
       datumi.map(function(d){ return celija(mapa[d], p.jedinica, false); }).join("") + prom + '</tr>';
   });
   tbody.innerHTML = red2 || '<tr><td colspan="'+kol2+'" class="nores">Nema proizvoda za ovaj market.</td></tr>';
   sum.textContent = br + " proizvoda u " + shop + " — " + datumi.length + " mjerenja";
-  leg.innerHTML = "Promjena se računa na <b>punu cijenu</b>, da akcija ne bude zamijenjena za poskupljenje. Ispod stoji koliko se promijenilo ono što je stvarno plaćeno.";
+  leg.innerHTML = "<b>puna</b> = koliko je poskupjela redovna cijena robe — to je inflacija. <b>plaćeno</b> = koliko je poskupjelo ono što si stvarno dao, što zavisi i od toga da li je tog dana bila akcija. Kad se ta dva broja razlikuju, razlika je akcija, a ne poskupljenje.";
 }
 
 function ucitaj(podaci, demo){
